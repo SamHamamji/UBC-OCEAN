@@ -8,9 +8,10 @@ Image.MAX_IMAGE_PIXELS = 1000000000000000000
 
 
 class TilingConfig(typing.NamedTuple):
-    tile_size: "tuple[int, int]"
     images_dir: str
     output_dir: str
+    tile_size: "tuple[int, int]"
+    scaling_factor: float
     background_threshold: float
     black_threshold: int
     white_threshold: int
@@ -21,9 +22,10 @@ config = TilingConfig(
     # tile_size=(53623, 38587),
     # images_dir="../../scratch/extracted/train_images",
     # output_dir="../../scratch/tiles",
-    tile_size=(1024, 512),
     images_dir="data/images",
     output_dir="data/tiles",
+    tile_size=(1024, 512),
+    scaling_factor=0.25,
     background_threshold=0.8,
     black_threshold=20,
     white_threshold=236,
@@ -34,10 +36,6 @@ def create_empty_dir(directory: str):
     if os.path.exists(directory):
         shutil.rmtree(directory)
     os.makedirs(directory)
-
-
-def create_tile(image: Image.Image, left: int, up: int, width: int, height: int):
-    return image.crop((left, up, left + width, up + height))
 
 
 def background_percentage(tile: Image.Image) -> float:
@@ -51,50 +49,54 @@ def background_percentage(tile: Image.Image) -> float:
 
 
 def grid_tile_image(image_path: str, tiles_dir: str, tile_size: "tuple[int, int]"):
-    start_time = time.time()
-
     image = Image.open(image_path)
 
-    elapsed_time = time.time()
-    print(f"Loaded image in {elapsed_time - start_time} s")
+    num_horizontal_tiles = (
+        1 + int(image.size[0] * config.scaling_factor) // tile_size[0]
+    )
+    num_vertical_tiles = 1 + int(image.size[1] * config.scaling_factor) // tile_size[1]
 
-    num_horizontal_tiles = 1 + image.size[0] // tile_size[0]
-    num_vertical_tiles = 1 + image.size[1] // tile_size[1]
+    window_size = (
+        int(tile_size[0] / config.scaling_factor),
+        int(tile_size[1] / config.scaling_factor),
+    )
 
     for i in range(num_horizontal_tiles):
         for j in range(num_vertical_tiles):
-            tile_name = f"{i * tile_size[0]}_{j * tile_size[1]}.png"
-
-            start_time = time.time()
-
-            tile = create_tile(
-                image,
-                i * tile_size[0],
-                j * tile_size[1],
-                tile_size[0],
-                tile_size[1],
+            top_left = (
+                i * window_size[0],
+                j * window_size[1],
             )
 
-            elapsed_time = time.time()
-            print(f"Cropped {tile_name} in {elapsed_time - start_time} s")
+            # start_time = time.time()
+            tile = image.crop(
+                (
+                    top_left[0],
+                    top_left[1],
+                    (i + 1) * window_size[0],
+                    (j + 1) * window_size[1],
+                )
+            ).resize(tile_size)
+            # print(f"Cropped tile in {time.time() - start_time} s")
 
+            # start_time = time.time()
             if background_percentage(tile) > config.background_threshold:
-                print(f"Skipping...")
+                # print(f"Checked background percentage in {time.time() - start_time} s")
+                # print(f"Skipping...")
                 continue
 
-            start_time = time.time()
-
+            tile_name = f"{top_left[0]}_{top_left[1]}.png"
             tile_path = os.path.join(tiles_dir, tile_name)
             tile.save(tile_path)
 
-            elapsed_time = time.time()
-            print(f"Saved tile in {elapsed_time - start_time} s")
-
 
 if __name__ == "__main__":
-    start_time = time.time()
+    # start_time = time.time()
+    i = 0
 
     for image_name in os.listdir(config.images_dir)[:1]:
+        start_time = time.time()
+
         image_tile_dir = os.path.join(config.output_dir, image_name.split(".")[0])
         create_empty_dir(image_tile_dir)
 
@@ -102,5 +104,7 @@ if __name__ == "__main__":
 
         grid_tile_image(image_path, image_tile_dir, config.tile_size)
 
-    elapsed_time = time.time() - start_time
-    print(f"Total elapsed time: {elapsed_time} s")
+        i += 1
+        print(f"Tile image {i} ({image_name}) in {time.time() - start_time} s")
+
+    # print(f"Total elapsed time: {time.time() - start_time} s")
