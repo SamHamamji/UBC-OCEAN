@@ -4,12 +4,12 @@ from PIL import Image
 
 from config import config
 
-def get_tile(image: Image.Image, top_left: "tuple[int,int]"):
+def get_tile(image: Image.Image, top_left: "tuple[int,int]", size: "tuple[int,int]"):
     return image.crop((
         top_left[0],
         top_left[1],
-        top_left[0] + config.tiling.tile_size[0],
-        top_left[1] + config.tiling.tile_size[1],
+        top_left[0] + size[0],
+        top_left[1] + size[1],
     ))
 
 def create_empty_dir(directory: str):

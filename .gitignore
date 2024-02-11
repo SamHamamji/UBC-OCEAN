@@ -1,6 +1,7 @@
 # Custom
 data/
 slurm-*.out
+.git/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

@@ -6,7 +6,7 @@ from utils import get_tile, is_mostly_background, create_empty_dir
 from config import config
 
 def grid_tile_image(image_id: int, tiles_dir: str):
-    image_path = os.path.join(config.data.images_dir, f"{image_id}.png")
+    image_path = os.path.join(config.data.data_dir, "train_images", f"{image_id}.png")
 
     image = Image.open(image_path)
 
@@ -22,11 +22,12 @@ def grid_tile_image(image_id: int, tiles_dir: str):
     tiles_total = 0
     for i in range(num_horizontal_tiles):
         for j in range(num_vertical_tiles):
-            if config.tiling.max_tiles_per_image is not None and tiles_total >= config.tiling.max_tiles_per_image:
+            if (config.tiling.max_tiles_per_image is not None
+                    and tiles_total >= config.tiling.max_tiles_per_image):
                 return
 
             top_left = (i * config.tiling.tile_size[0], j * config.tiling.tile_size[1])
-            tile = get_tile(image, top_left)
+            tile = get_tile(image, top_left, config.tiling.tile_size)
 
             if (is_mostly_background(tile)):
               continue
