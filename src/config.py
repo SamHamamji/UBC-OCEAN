@@ -1,4 +1,7 @@
 import typing
+from PIL import Image
+
+Image.MAX_IMAGE_PIXELS = 1000000000000000
 
 class BackgroundConfig(typing.NamedTuple):
     background_threshold: float
@@ -7,6 +10,7 @@ class BackgroundConfig(typing.NamedTuple):
 
 class TilingConfig(typing.NamedTuple):
     tile_size: "tuple[int, int]"
+    use_masks: bool
     scaling_factor: typing.Optional[float] = None
     max_tiles_per_image: typing.Optional[int] = None
     max_images: typing.Optional[int] = None
@@ -14,8 +18,7 @@ class TilingConfig(typing.NamedTuple):
 class DataConfig(typing.NamedTuple):
     data_dir: str
     output_dir: str
-    csv_path: str
-    images_range: typing.Optional['tuple[int, int]'] = None
+    images_range: typing.Optional["tuple[int, int]"] = None
 
 class Config(typing.NamedTuple):
     background: BackgroundConfig
@@ -23,16 +26,15 @@ class Config(typing.NamedTuple):
     data: DataConfig
 
 data_config = DataConfig(
-    data_dir="../../scratch/extracted",
-    output_dir="../../scratch/tiles",
-    csv_path="../../scratch/extracted/train.csv",
-    # data_dir="data/images",
-    # output_dir="data/tiles",
+    # data_dir="../../scratch/extracted",
+    # output_dir="../../scratch/tiles",
+    data_dir="data",
+    output_dir="data/tiles",
 )
 
 grid_tiling_config = TilingConfig(
     tile_size=(256, 256),
-    max_tiles_per_image=10,
+    use_masks=True,
     max_images=1,
 )
 

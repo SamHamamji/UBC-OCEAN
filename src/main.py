@@ -1,26 +1,13 @@
-import os
-from PIL import Image
 import time
-import pandas
 
-from config import *
-from tiling.mask_tiling import mask_tile_dataset
-# from tiling.grid_tiling import grid_tile_dataset
-
-Image.MAX_IMAGE_PIXELS = 1000000000000000
-
-def get_masked_images_ids() -> "list[int]":
-    masked_images_names = os.listdir(path=os.path.join(config.data.data_dir, "masks"))
-    return list(map(lambda name: int(name.split(".")[0]), masked_images_names))
+from tiling.tiling import mask_tile_images
+from tiling.utils import get_masked_images_ids
 
 if __name__ == "__main__":
     start_time = time.time()
 
-    dataframe = pandas.read_csv(data_config.csv_path)
+    images_to_tile = get_masked_images_ids()
 
-    # images = dataframe["image_id"].to_list()
-    images = get_masked_images_ids()
-
-    mask_tile_dataset(images)
+    mask_tile_images(images_to_tile)
 
     print(f"Total elapsed time: {time.time() - start_time} s")
