@@ -1,3 +1,4 @@
+import os
 import typing
 from PIL import Image
 
@@ -35,7 +36,8 @@ data_config = DataConfig(
 grid_tiling_config = TilingConfig(
     tile_size=(256, 256),
     use_masks=True,
-    max_images=1,
+    max_images=int(os.environ["MAX_IMAGES_TO_TILE"]) if "MAX_IMAGES_TO_TILE" in os.environ else None,
+    max_tiles_per_image=int(os.environ["MAX_TILES_PER_IMAGE"]) if "MAX_TILES_PER_IMAGE" in os.environ else None,
 )
 
 background_config = BackgroundConfig(
