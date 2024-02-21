@@ -14,4 +14,7 @@
 #SBATCH --mail-user=sjh15@mail.aub.edu
 
 source .venv/bin/activate
+
+export OPENCV_IO_MAX_IMAGE_PIXELS=100000000000000000
+
 python ./src/main.py

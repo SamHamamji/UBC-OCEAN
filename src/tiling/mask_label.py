@@ -1,6 +1,7 @@
 from enum import Enum
-from PIL import Image
+import cv2
 import numpy as np
+
 
 class MaskLabel(Enum):
     BACKGROUND = 0
@@ -8,9 +9,10 @@ class MaskLabel(Enum):
     STROMA = 2
     NECROSIS = 3
 
-def get_mask_label_proportions(image: Image.Image) -> "dict[MaskLabel, float]":
-    colors: np.ndarray = np.sum(np.array(image.getdata()), axis=0) / (
-        255 * image.width * image.height
+
+def get_mask_label_proportions(image: np.ndarray) -> "dict[MaskLabel, float]":
+    colors: np.ndarray = np.divide(
+        np.sum(image, axis=(0, 1)), 255 * image.shape[0] * image.shape[1]
     )
 
     return {
@@ -20,7 +22,8 @@ def get_mask_label_proportions(image: Image.Image) -> "dict[MaskLabel, float]":
         MaskLabel.NECROSIS: colors[2],  # Blue
     }
 
-def get_mask_majority_label(image: Image.Image) -> MaskLabel:
+
+def get_mask_majority_label(image) -> MaskLabel:
     label_proportions = get_mask_label_proportions(image)
 
-    return max(label_proportions, key=label_proportions.get) # type: ignore
+    return max(label_proportions, key=label_proportions.get)  # type: ignore

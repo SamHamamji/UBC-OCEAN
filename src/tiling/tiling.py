@@ -1,6 +1,7 @@
 import os
 import time
-from PIL import Image
+import cv2
+import numpy as np
 
 from config import config
 
@@ -11,33 +12,37 @@ from .mask_label import (
     get_mask_label_proportions,
 )
 
-def get_tile(image: Image.Image, top_left: "tuple[int,int]", size: "tuple[int,int]"):
-    return image.crop((
-        top_left[0],
-        top_left[1],
-        top_left[0] + size[0],
-        top_left[1] + size[1],
-    ))
+
+def load_image(path: str) -> np.ndarray:
+    return cv2.cvtColor(cv2.imread(path), cv2.COLOR_BGR2RGB)
+
+
+def get_tile(image: np.ndarray, top_left: "tuple[int,int]", size: "tuple[int,int]"):
+    return image[
+        top_left[0] : top_left[0] + size[0], top_left[1] : top_left[1] + size[1]
+    ]
+
 
 def mask_tile_image(image_id: int, tiles_dir: str):
     image_path = os.path.join(config.data.data_dir, "train_images", f"{image_id}.png")
+    image: np.ndarray = load_image(image_path)
 
-    image = Image.open(image_path)
+    print(image.shape)
 
     if config.tiling.scaling_factor is not None:
-        image = image.resize(
+        image.resize(
             (
-                int(image.size[0] * config.tiling.scaling_factor),
-                int(image.size[1] * config.tiling.scaling_factor),
+                int(image.shape[0] * config.tiling.scaling_factor),
+                int(image.shape[1] * config.tiling.scaling_factor),
             )
         )
 
     if config.tiling.use_masks:
         mask_path = os.path.join(config.data.data_dir, "masks", f"{image_id}.png")
-        mask = Image.open(mask_path).resize(image.size)
+        mask = cv2.resize(load_image(mask_path), image.shape[:2])
 
-    horizontal_tiles_num = 1 + image.size[0] // config.tiling.tile_size[0]
-    vertical_tiles_num = 1 + image.size[1] // config.tiling.tile_size[1]
+    horizontal_tiles_num = 1 + image.shape[0] // config.tiling.tile_size[0]
+    vertical_tiles_num = 1 + image.shape[1] // config.tiling.tile_size[1]
 
     tiles_total = 0
     for i in range(horizontal_tiles_num):
@@ -53,16 +58,17 @@ def mask_tile_image(image_id: int, tiles_dir: str):
 
             if is_mostly_background(tile):
                 continue
-            
+
             if config.tiling.use_masks:
                 mask_tile = get_tile(mask, top_left, config.tiling.tile_size)
                 if get_mask_label_proportions(mask_tile)[MaskLabel.TUMOR] < 0.5:
                     continue
 
             tile_path = os.path.join(tiles_dir, f"{top_left[0]}_{top_left[1]}.png")
-            tile.save(tile_path)
+            cv2.imwrite(tile_path, tile)
 
             tiles_total += 1
+
 
 def mask_tile_images(image_ids: "list[int]"):
     for i, image_id in enumerate(image_ids):

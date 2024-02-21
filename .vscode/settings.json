@@ -3,5 +3,8 @@
   "python.analysis.typeCheckingMode": "basic",
   "black-formatter.interpreter": [
     ".venv/bin/python",
-  ]
+  ],
+  "pylint.args": [
+    "cv2"
+  ],
 }

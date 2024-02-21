@@ -1,15 +1,18 @@
-from PIL import Image
+import cv2
+import numpy as np
 
 from config import config
 
-def get_background_percentage(image: Image.Image) -> float:
-    histogram = image.convert("L").histogram()
 
-    black_pixels = sum(histogram[: config.background.black_threshold])
-    white_pixels = sum(histogram[config.background.white_threshold :])
-    total_pixels = sum(histogram)
+def get_background_proportion(image: np.ndarray) -> float:
+    non_background_pixels = cv2.inRange(
+        cv2.cvtColor(image, cv2.COLOR_BGR2GRAY),
+        np.array([config.background.black_threshold], dtype=np.uint8),
+        np.array([config.background.white_threshold], dtype=np.uint8),
+    )
 
-    return (black_pixels + white_pixels) / total_pixels
+    return 1 - cv2.countNonZero(non_background_pixels) / non_background_pixels.size
 
-def is_mostly_background(image: Image.Image) -> bool:
-    return get_background_percentage(image) > config.background.background_threshold
+
+def is_mostly_background(image: np.ndarray) -> bool:
+    return get_background_proportion(image) > config.background.background_threshold
