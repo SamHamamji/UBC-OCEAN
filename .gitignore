@@ -1,6 +1,6 @@
 # Custom
 data/
-slurm-*.out
+*.out
 .git/
 
 # Byte-compiled / optimized / DLL files
